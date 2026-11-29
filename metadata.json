@@ -1,0 +1,6 @@
+{
+  "name": "Strangr Connect",
+  "description": "Mobile-first anonymous social connection and messaging app with random chat, topic rooms, connected friends, private groups, QR sharing, and festival themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,969 @@
+STRANGR CONNECT
+COMPLETE PROJECT DOCUMENTATION AND IMPLEMENTATION SPECIFICATION
+Version: 1.0
+Date: 24 November 2026
+
+======================================================================
+1. PROJECT OVERVIEW
+======================================================================
+
+Project name: Strangr Connect
+Former name: Anonymous Connect
+Project type: Mobile-first anonymous social connection and messaging
+Primary target: Android and mobile browsers, with desktop responsiveness
+PWA requirement: Installable Progressive Web App
+Existing Floot project ID:
+50c1a71f-2ba5-4a4c-88e6-f6fb0dfe0b95
+
+Existing project URL:
+https://strangrconnect.floot.app/
+
+IMPORTANT CURRENT HOSTING STATUS
+The existing Floot hosting is suspended because hosting credits are exhausted.
+The live app may therefore be offline. The project source and existing data were
+reported as preserved, but the production backend was torn down and the
+PostgreSQL service was disabled. Reading and editing project source may still
+be possible, while publishing, uploads, and database operations may be blocked.
+Do not interpret this documentation as confirmation that hosting has been
+restored or that a migration has already been completed.
+
+PROJECT GOAL
+Maintain and complete the existing Strangr Connect application. Do not create
+a duplicate application or a second messaging/group system. Preserve existing
+source code, routes, components, uploaded assets, authentication identifiers,
+user records, relationships, group memberships, messages, and history wherever
+possible.
+
+The long-term hosting target requested by the owner is a zero-cost or free-tier
+deployment using:
+- GitHub for source control.
+- Cloudflare Pages and/or Workers for hosting and server-side functions.
+- Supabase for PostgreSQL database, authentication support where appropriate,
+  storage, and realtime features.
+Actual free-tier limits, quotas, and terms must be checked before deployment.
+No provider can be promised to remain free indefinitely.
+
+======================================================================
+2. CORE PRODUCT PRINCIPLES
+======================================================================
+
+1. Mobile-first, fast, responsive, accessible interface.
+2. Existing lavender/purple Liquid Glass design is the default design.
+3. Preserve the existing visual identity, layout, navigation, and uploaded
+   branding assets unless a specific change is requested.
+4. No duplicate routes, duplicate group systems, duplicate authentication,
+   or replacement database without a verified migration plan.
+5. Do not delete user data, chat history, user IDs, group memberships, or
+   uploaded assets during maintenance or migration.
+6. Use clear text, readable contrast, sensible spacing, and touch-friendly
+   controls.
+7. All permissions must be requested in context and after a clear user action.
+8. Optional effects, sounds, and notifications must respect user settings.
+9. Every feature must have loading, empty, success, error, and offline states.
+10. Do not claim a feature works until it has been tested end to end.
+
+======================================================================
+3. ACCOUNT ACCESS AND AUTHENTICATION
+======================================================================
+
+GUEST ACCESS
+- Users can enter the app as guests without email/password registration.
+- Guest access should provide Home, Random Chat, and Topic Rooms.
+- Guest access must not expose account-only features without saving an account.
+- Show a clear account-save prompt when a guest tries to use a locked feature.
+
+SAVE ACCOUNT
+- Account saving uses an Anonymous ID and password.
+- Do not require email OTP in the account-save flow.
+- Do not add email verification as a mandatory step unless the owner changes
+  this requirement.
+- Anonymous IDs must be unique.
+- IDs must not contain spaces or fancy/special characters.
+- Validate ID availability before saving.
+- Show password visibility toggle (eye icon).
+- Show useful validation errors and password requirements.
+- After account creation, show a clear confirmation popup.
+- Welcome returning users with: "Welcome back, [username]".
+
+GUEST LOCKED FEATURES
+Connected Users and Private Groups should show a lock card:
+"🔒 Save your account to unlock"
+Buttons:
+- Save My Account
+- Maybe Later
+
+SECURITY
+- Never store passwords in plaintext.
+- Use secure password hashing/authentication supported by the chosen backend.
+- Protect session tokens and sensitive endpoints.
+- Apply rate limits to login, account creation, matching, friend requests,
+  group invitations, and messaging.
+- Validate and sanitize all user-generated content.
+- Provide account recovery only through a secure flow compatible with the
+  Anonymous ID account model. Do not invent an email-based recovery requirement.
+
+======================================================================
+4. MAIN NAVIGATION AND PAGE STRUCTURE
+======================================================================
+
+Bottom navigation:
+1. Home
+2. Chats
+3. Groups
+4. Settings
+
+HOME
+- Main welcome/landing content.
+- Random Chat entry point.
+- Topic Rooms entry point.
+- Account status and relevant shortcuts.
+- Do not show the invitation/request bell on Home.
+- Do not show a global theme toggle on Home.
+- Preserve existing home layout and branding.
+
+CHATS
+Contains only:
+- Random Chat
+- Connected Users
+
+The invitation/request bell belongs on the Chats page.
+Connected Users must remain accessible from Chats.
+
+GROUPS
+Contains only:
+- Topic Rooms
+- Private Groups
+
+The invitation/request bell belongs on the Groups page.
+Topic Rooms must remain accessible from Groups.
+
+SETTINGS
+- Device Preference is the only place for the theme toggle.
+- Support page.
+- QR code page.
+- Notification preferences.
+- Privacy and safety preferences.
+- Account information and account-save controls.
+- App information and help.
+
+ROUTE COMPATIBILITY
+When moving or renaming a section, preserve old route compatibility where
+possible. Redirect old routes to the correct new section instead of creating
+duplicate pages.
+
+NAVIGATION BEHAVIOUR
+- App back should navigate to the previous in-app page.
+- Double-back should show an exit confirmation prompt where appropriate.
+- Do not unexpectedly exit while the user is composing or sending a message.
+- Settings should reset scroll to the top when leaving and reopening, if that
+  is the established requested behaviour.
+- Preserve browser back/forward behaviour.
+
+CHAT HEADER
+- Add a Scan QR shortcut icon at the top-right of the Chat header.
+- Keep the header uncluttered and consistent with the existing UI.
+
+======================================================================
+5. RANDOM CHAT
+======================================================================
+
+PURPOSE
+Match users who want to have a conversation with a stranger.
+
+REQUIRED FEATURES
+- Start matching.
+- Matching/loading state.
+- Match found state.
+- Next user action.
+- End chat action.
+- Find Someone Specific option, using the app's existing supported filters.
+- Clear connection status and partner identity label.
+- Message timestamps.
+- Text messages.
+- Attachments where supported.
+- Voice messages where supported.
+- Optional next/end sounds, controlled by user settings.
+- Random chat history with the requested 24-hour history window.
+- Clear history controls with confirmation.
+- Block and report controls.
+- Handle partner disconnect, network loss, and server errors gracefully.
+
+MATCHING RULES
+- Do not expose private account details by default.
+- Prevent a user from being matched with themselves.
+- Prevent rapid repeated matching abuse.
+- Clean up stale matchmaking records.
+- Handle simultaneous match requests safely.
+- Do not leave users stuck in a permanent searching state.
+- Clearly distinguish searching, connected, reconnecting, ended, and failed.
+
+======================================================================
+6. TOPIC ROOMS
+======================================================================
+
+- Public or discoverable topic-based rooms, according to existing permissions.
+- Users can browse available rooms and join/leave them.
+- Display room title, description, and active member count where available.
+- Provide a readable room conversation screen.
+- Support timestamps, replies where implemented, attachments where supported,
+  and moderation actions.
+- Messages/content should disappear after the requested seven-day period.
+- Do not add games; games are not part of the requested Topic Rooms feature.
+- Expiration must be enforced server-side, not only hidden in the UI.
+- Explain the seven-day retention rule to users.
+- Preserve existing room IDs and message history during migration.
+
+======================================================================
+7. CONNECTED USERS AND FRIEND REQUESTS
+======================================================================
+
+CONNECTED USERS
+- Show online/offline state.
+- Show last seen information when permitted by privacy settings.
+- Allow editable nicknames and tags.
+- Show unread indicator dots only in the appropriate section.
+- Clear unread state when the conversation has actually been read.
+- Show friend profile counts with the requested display behaviour:
+  counts 1–5, then 5+ for larger counts.
+- Provide a clear profile and chat entry point.
+- Support per-user chat history deletion with confirmation.
+- Do not include the removed "Turn Messaging Off" control.
+
+FRIEND SEARCH AND REQUESTS
+- Search by name, age, and gender, subject to privacy and safety settings.
+- Add Friend action should change to "Request sent".
+- Provide a cancel request action.
+- Prevent duplicate pending requests.
+- Display incoming requests in the invitation/request bell page.
+- Provide Accept and Decline actions.
+- Update the relationship state immediately after acceptance.
+- Keep request state consistent across devices and refreshes.
+
+INVITATION BELL
+- Show friend requests and group invitations.
+- Bell appears on Chats and Groups, not Home.
+- Provide clear pending, accepted, declined, and expired states.
+- Update unread counts accurately.
+- Do not show stale invitations after they are handled.
+
+======================================================================
+8. PRIVATE GROUPS - WHATSAPP-STYLE EXPERIENCE
+======================================================================
+
+IMPORTANT
+Complete the existing Private Groups feature inside the existing Groups page.
+Do not build a second group system or replace existing group records.
+
+GROUP CHAT SCREEN
+- Full-screen conversation layout.
+- Group icon/photo and group name.
+- Member count.
+- Message timestamps.
+- Reply and reactions.
+- Attachments and file sharing.
+- Voice messages.
+- Clear message composer at the bottom.
+- Text input field.
+- Attachment/file picker or file-drop control.
+- Voice recorder control.
+- Send button.
+- Correct safe-area and keyboard behaviour.
+- Preserve message alignment, timestamps, read state, menus, and attachments.
+
+The composer must not disappear behind the keyboard or be omitted on mobile.
+The intended layout should resemble a modern WhatsApp-style message composer:
+text field and attachment/voice controls in the bottom composer, with a clear
+send action. Use the owner's supplied second reference screenshot when
+available; do not guess its exact pixel layout if the screenshot is not
+available in the implementation workspace.
+
+GROUP INFORMATION
+- Group photo.
+- Group name.
+- Description.
+- Maker/owner.
+- Member list.
+- Add participants.
+- Invitation link.
+- Exit group.
+- Shared media sections.
+
+MAKER / OWNER CONTROLS
+- Edit group details.
+- Add and remove members.
+- Configure admin permissions.
+- Manage joining links.
+- Set messaging restrictions.
+- Retain a clear distinction between Maker, admins, and members.
+- Enforce permissions on the server, not only in the interface.
+
+INVITATIONS
+- Recipients must clearly see Accept and Reject buttons.
+- Show pending invitations in the appropriate Invitations section.
+- On acceptance, immediately display the group under Groups > Private Groups.
+- On rejection, remove the pending invitation and update the sender's state.
+- Prevent duplicate invitations and unauthorized membership changes.
+- Invitation links must expire or be revocable when configured.
+
+GROUP OPTIONS
+- Mute notifications.
+- Disappearing messages.
+- Shared media.
+- Shared links.
+- Shared files.
+- Exit group.
+- Share invitation link.
+- Member management and permissions.
+
+DATA CONSISTENCY
+- Preserve group IDs, maker IDs, membership records, invite records, and
+  message history.
+- Ensure the group list updates after accept, reject, create, leave, and removal.
+- Do not create duplicate group membership rows.
+- Ensure a removed member cannot continue sending messages.
+- Confirm destructive actions such as leaving or deleting a group.
+
+======================================================================
+9. MESSAGE COMPOSER, MEDIA, AND VOICE MESSAGES
+======================================================================
+
+Every supported chat surface should use a consistent, responsive composer.
+
+COMPOSER ELEMENTS
+- Message text input.
+- Attachment button.
+- File upload / file picker.
+- Voice recording button.
+- Send button.
+- Recording state and cancel action.
+- Upload progress and failure feedback.
+
+VOICE RECORDING
+- Request microphone permission only after the user taps the voice control.
+- Explain why the permission is needed.
+- Show recording duration and recording state.
+- Allow cancel before sending.
+- Handle denied permission and unsupported browser APIs.
+- Do not record in the background without explicit user action.
+
+ATTACHMENTS
+- Enforce safe file type and size limits.
+- Validate files on the server.
+- Show upload progress.
+- Show upload error and retry.
+- Use private storage access rules where appropriate.
+- Do not expose private files through public URLs unless intentionally shared.
+
+REPLY AND REACTIONS
+- Preserve the original message reference.
+- Show reply preview.
+- Keep reaction state synchronized across clients.
+- Prevent malformed or unauthorized message references.
+
+======================================================================
+10. QR CODE AND PROFILE SHARING
+======================================================================
+
+- QR code page is a separate page under Settings.
+- Each saved account has a permanent Anonymous ID QR code.
+- User can display, share, and save their QR code.
+- Scanner supports camera scanning where available.
+- Provide file/image upload as an alternate scan method.
+- Ask for camera permission only after the user taps Scan.
+- Do not place the QR code only inside the profile page.
+- Validate scanned IDs before opening a profile or friend-request flow.
+- Do not expose passwords, tokens, or private profile fields in the QR payload.
+
+======================================================================
+11. VOICE AND VIDEO CALLS
+======================================================================
+
+Where the existing project supports or plans calls:
+- Use an explicit call request and recipient acceptance flow.
+- Clearly show incoming, outgoing, connecting, active, ended, declined,
+  missed, and failed call states.
+- Request microphone/camera permissions only after the user initiates or
+  accepts a call.
+- Use secure realtime signaling and WebRTC where appropriate.
+- Handle network interruption and reconnection.
+- Provide mute, camera toggle, speaker, and end-call controls as supported.
+- Do not activate microphone or camera without clear user consent.
+- Ensure calls work on supported mobile browsers and document limitations.
+
+======================================================================
+12. NOTIFICATIONS AND PERMISSIONS
+======================================================================
+
+NOTIFICATIONS
+- Ask notification permission in context, not immediately on first page load.
+- Provide a clear explanation before the browser permission prompt.
+- Notification display name should be "Strangr Connect" or the app name.
+- Do not show the hosting URL as the notification title.
+- Use the uploaded monochrome notification icon/badge where available.
+- Support notification preferences and permission-denied states.
+- Do not repeatedly prompt users who declined.
+
+MICROPHONE / CAMERA
+- Ask only when the user starts voice recording or a call.
+- Explain the purpose.
+- Provide a fallback if permission is denied.
+
+APP TOUR
+For new guest users, provide a short optional guided tour:
+- A two-step account-save help tour after the account has been saved.
+- A four-to-five-step general app tour explaining the main sections.
+- Explain notification, microphone, and camera permissions when relevant.
+- Include a Skip option.
+- Do not force permissions merely to complete the tour.
+- Do not block normal app use if the tour is skipped.
+
+======================================================================
+13. DESIGN SYSTEM AND BRANDING
+======================================================================
+
+DEFAULT DESIGN
+- Purple/lavender Liquid Glass appearance.
+- Preserve the current default design when no festival theme is active.
+- Use readable text and sufficient contrast.
+- Avoid oversized decorative overlays.
+- Avoid excessive emojis.
+- Keep existing layout, controls, navigation, and spacing unless explicitly
+  requested to change them.
+- Support light and dark mode and persist the user's preference.
+
+BRANDING
+- Use the owner's official uploaded logo everywhere it is required:
+  landing page, header, app identity, settings, install experience, and PWA
+  metadata, as appropriate.
+- Do not invent or add alternative logos.
+- Preserve existing uploaded PWA assets and notification assets.
+- Do not place a large logo over the loading screen if the owner has requested
+  that it be removed there.
+- Notifications should display the app name, not the domain URL.
+- Keep footer and support links consistent.
+
+SUPPORT PAGE
+Settings should include:
+"❤️ Support Strangr Connect"
+
+Support link:
+https://buymeacoffee.com/princeprojects
+
+======================================================================
+14. FESTIVAL THEME ENGINE
+======================================================================
+
+PURPOSE
+Provide a real admin-controlled festival theme engine. It must change the
+actual application theme and decorations, not merely display festival emojis.
+
+DEFAULT BEHAVIOUR
+- If the engine is disabled or no festival is active, use the existing
+  lavender Liquid Glass theme.
+- Preserve layout, navigation, buttons, logos, and existing controls.
+- Festival themes must never make messages, settings, or controls unreadable.
+
+ADMIN DASHBOARD
+Section name: Festival Theme Manager
+
+Required controls:
+- Enable / Disable.
+- Current Festival.
+- Automatic schedule / manual selection.
+- Festival library selector.
+- Preview.
+- Apply.
+- Save.
+- Reset.
+- Schedule start date and end date.
+- Time zone: Asia/Kolkata.
+- Background settings.
+- Chat bubble settings.
+- Typography settings.
+- Page decoration settings.
+- Sound settings.
+- Animation intensity: Low / Medium / High.
+- Decoration density: Minimal / Balanced / Rich.
+- Volume control.
+- Restore Default Colours.
+- Custom primary, secondary, accent, page background, card, text, heading,
+  incoming bubble, outgoing bubble, border, shadow, animation, speed, sound,
+  font, and decoration placement settings.
+
+PERSISTENCE
+- Save configuration to the database.
+- Preserve configuration after refresh and restart.
+- Validate schedule dates and time zone.
+- Admin changes must be reflected consistently across devices.
+- Manual override should have a clear priority over automatic schedule.
+- Automatically return to the default theme after a festival expires unless
+  another scheduled festival is active.
+
+VISUAL REQUIREMENTS
+- Decorations should be subtle and premium.
+- Use CSS, SVG, or lightweight animation layers behind the UI.
+- Decorative layers must use pointer-events: none.
+- Do not cover buttons or input controls.
+- Do not put decorations on every element.
+- Do not use full-screen image overlays that obscure the app.
+- Preserve chat bubble layout and message alignment.
+- Keep body text readable and unchanged unless explicitly configured.
+- Decorative fonts may be used for headings only.
+- Ensure Kannada characters render correctly.
+- Respect reduced-motion preferences.
+- Keep animations efficient on lower-end phones.
+
+SOUND REQUIREMENTS
+- Sounds are optional and off by default.
+- Admin and user settings must be respected.
+- No autoplay sound during preview.
+- Keep entrance sounds short (approximately under 1.5 seconds).
+- Avoid loud firecracker sounds.
+- Prevent repeated sounds on rerender or navigation.
+
+REQUESTED FESTIVALS AND OCCASIONS
+- Independence Day.
+- Republic Day.
+- Kannada Rajyotsava.
+- Diwali.
+- Holi.
+- Ganesh Chaturthi.
+- Dasara / Mysuru Dasara.
+- Onam.
+- Ugadi.
+- Sankranti.
+- Janmashtami.
+- Navratri.
+- Eid.
+- Pongal.
+- Vishu.
+- Raksha Bandhan.
+- Halloween.
+- Christmas.
+- New Year.
+- Valentine's Day.
+- Easter.
+- Thanksgiving.
+- Pride, only when enabled by an administrator.
+- Mother's Day.
+- Father's Day.
+- Friendship Day.
+- Teacher's Day.
+- Children's Day.
+- Women's Day.
+- Birthday.
+- Anniversary.
+
+THEME VISUAL DIRECTION
+- Halloween: subtle bats, moon, stars, web corners, pumpkin accents, purple
+  glow, and gentle fog.
+- Diwali: diyas, particles, rangoli border, lights, and sparkles.
+- Christmas: snow, stars, lights, evergreen accents, and festive details.
+- Independence / Republic Day: saffron, white, green, and Ashoka-inspired
+  patterns used respectfully.
+- Kannada Rajyotsava: Karnataka red/yellow accents and accurate Kannada text.
+- Onam: pookalam/petal motifs.
+- Dasara: royal purple, gold, red, palace-inspired details, and elephants.
+- Ganesh Chaturthi: floral, lotus, and saffron accents.
+- Holi: restrained colour particles.
+- New Year: purple/gold fireworks and stars, with reduced-motion support.
+
+SUGGESTED DEFAULT SCHEDULES
+All schedules use Asia/Kolkata and should be editable by the administrator:
+- Halloween: October 25 to November 1.
+- Christmas: December 15 to December 26.
+- New Year: December 30 to January 2.
+- Independence Day: August 10 to August 16.
+- Republic Day: January 23 to January 27.
+- Kannada Rajyotsava: October 28 to November 2.
+
+Scheduling must correctly handle year boundaries, timezone conversion,
+overlapping festivals, admin priority, and expired schedules.
+
+======================================================================
+15. ADMIN AND MODERATION
+======================================================================
+
+- Keep the existing AdminPanel and admin route/system.
+- Do not create a duplicate admin dashboard.
+- Protect all admin endpoints with server-side authorization.
+- Admin-only actions must not rely on hidden UI buttons alone.
+- Provide user reports and moderation queues.
+- Support block/report review and appropriate action history.
+- Add audit records for sensitive admin changes.
+- Festival Theme Manager should be integrated into the existing admin area.
+- Protect user privacy and restrict access to private messages unless a
+  legitimate, disclosed moderation process requires review.
+- Avoid exposing secrets or service-role keys to the browser.
+
+======================================================================
+16. SAFETY, PRIVACY, AND ABUSE PREVENTION
+======================================================================
+
+- Clearly communicate community rules.
+- Apply an 18+ age requirement if that is the product's chosen audience.
+- Provide block and report controls in relevant chat/profile areas.
+- Prevent spam, harassment, impersonation, and automated abuse.
+- Rate-limit repeated requests and messages.
+- Validate file uploads.
+- Do not expose private user information by default.
+- Provide privacy controls for last seen and profile visibility.
+- Ensure blocked users cannot continue contacting the blocker through
+  supported app features.
+- Provide safe handling for threats, abuse, and inappropriate content.
+- Follow applicable privacy, data-protection, and platform requirements.
+
+======================================================================
+17. PWA AND MOBILE EXPERIENCE
+======================================================================
+
+- Installable PWA.
+- Valid web app manifest.
+- Service worker with safe update behaviour.
+- Correct app name, short name, theme colour, icons, and splash behaviour.
+- Offline fallback page.
+- Cache static assets safely.
+- Do not cache private messages or sensitive API responses in a way that
+  exposes one user's data to another.
+- Support Android browser installation.
+- Respect mobile safe areas and on-screen keyboard.
+- Keep touch targets usable.
+- Ensure the message composer remains visible above the keyboard.
+- Avoid layout shifts during loading.
+- Preserve dark/light preference.
+- Provide an accessible loading state.
+- "Made in India" loading animation may be used as requested.
+- Do not add a logo to the loading screen if the owner has asked to remove it.
+
+======================================================================
+18. DATA MODEL - IMPLEMENTATION GUIDANCE
+======================================================================
+
+The exact existing schema must be inspected before any database change.
+The following is a conceptual checklist, not an instruction to create duplicate
+tables if equivalent tables already exist.
+
+Potential data domains:
+- profiles / anonymous accounts
+- sessions / authentication identities
+- friend relationships
+- friend requests
+- random chat matchmaking sessions
+- random chat conversations and messages
+- topic rooms
+- topic room memberships
+- topic room messages
+- private groups
+- private group memberships
+- group invitations
+- group messages
+- message attachments
+- message reactions
+- message read receipts
+- user blocks
+- user reports
+- notification preferences
+- notification records
+- QR/profile identifiers
+- admin roles and audit events
+- festival theme definitions
+- festival theme schedules
+- festival theme settings
+- user device preferences
+
+DATA MIGRATION RULES
+1. Inventory the existing database before changing it.
+2. Export a verified backup.
+3. Record row counts and primary-key relationships.
+4. Preserve existing IDs.
+5. Map old schema to new schema explicitly.
+6. Test migration on a copy before production.
+7. Verify messages, relationships, groups, memberships, and files after import.
+8. Keep a rollback plan.
+9. Do not drop old tables until the new system is verified and backed up.
+10. Never put database service-role keys in client-side code.
+
+======================================================================
+19. TECHNICAL PROJECT STRUCTURE
+======================================================================
+
+The existing project was inspected and includes source files/components such as:
+- components/PrivateGroups.tsx
+- components/ChatRooms.tsx
+- components/FriendDM.tsx
+- components/AdminPanel.tsx
+- festival-related components
+- endpoints/anonymous/action_POST.ts
+- endpoints/admin/action_POST.ts
+- helper modules
+
+This is a partial inventory, not a complete exported repository tree.
+Before editing, inspect the current project tree and understand existing
+components, routes, API endpoints, database access, authentication, and assets.
+
+IMPLEMENTATION RULE
+Modify existing files and components where practical. Reuse the established
+state, routing, API, and database patterns. Avoid parallel implementations.
+
+======================================================================
+20. ZERO-COST / FREE-TIER MIGRATION PLAN
+======================================================================
+
+TARGET SERVICES
+- GitHub: source repository and version history.
+- Cloudflare Pages: frontend hosting where compatible.
+- Cloudflare Workers: server-side API and edge logic where needed.
+- Supabase: PostgreSQL, realtime, and storage/auth services as appropriate.
+
+IMPORTANT
+The exact current repository URL has not been supplied in this document.
+Do not invent a repository name or URL. Confirm the actual repository and
+permissions before running deployment commands.
+
+PHASE A - SOURCE CONTROL
+1. Obtain/export the complete existing source code.
+2. Confirm all branches and relevant history.
+3. Include package manifests, lock files, configuration, and assets.
+4. Remove secrets from tracked files.
+5. Add an environment-variable example file with placeholder values only.
+6. Push the verified source to the owner's GitHub repository.
+7. Confirm the deployed branch and build command.
+
+PHASE B - DATABASE AND STORAGE
+1. Inspect the current schema and data.
+2. Create a Supabase project on an appropriate free tier.
+3. Recreate schema and indexes using reviewed migrations.
+4. Configure row-level security policies.
+5. Migrate data with stable IDs.
+6. Migrate storage files and update references safely.
+7. Configure realtime only for the features that need it.
+8. Test access as guest, saved user, group member, and administrator.
+9. Keep backups and rollback steps.
+
+PHASE C - APPLICATION CONFIGURATION
+1. Identify all Floot-specific dependencies and replace them only after
+   equivalent behaviour is implemented and tested.
+2. Configure Cloudflare Pages/Workers.
+3. Set environment variables in the hosting dashboard.
+4. Configure API routes and CORS.
+5. Configure Supabase URL and public anon key in the client only where needed.
+6. Keep service-role keys and secrets in server-side environment variables.
+7. Configure domain, HTTPS, redirects, and PWA headers.
+8. Configure file upload size/type restrictions.
+9. Configure scheduled jobs for message expiry and festival schedules.
+
+PHASE D - TESTING
+Test:
+- Guest entry.
+- Save account with Anonymous ID and password.
+- Sign in again.
+- Random Chat matching and disconnect.
+- Topic Rooms and seven-day expiry.
+- Friend requests, accept, decline, cancel.
+- Connected Users and unread indicators.
+- Private Group create, invite, accept, reject, member management, leave.
+- Group message, reply, reaction, file, and voice message.
+- QR generation and scanning.
+- Notifications and permission-denied states.
+- Light/dark persistence.
+- Festival schedule and manual override.
+- Admin access control.
+- Mobile PWA install and offline fallback.
+- Data isolation between users.
+- Backup and restore.
+
+PHASE E - CUTOVER
+1. Freeze risky schema changes.
+2. Take a final source and database backup.
+3. Run final data migration.
+4. Verify record counts and relationships.
+5. Deploy to a staging URL.
+6. Complete end-to-end tests.
+7. Point the chosen domain to Cloudflare only after acceptance.
+8. Keep the old hosting/source available during the rollback window.
+9. Monitor errors, performance, and database usage.
+
+FREE-TIER CAUTIONS
+- Free plans have usage limits and can change.
+- Realtime messaging, file storage, bandwidth, database size, and function
+  execution may exceed free quotas as usage grows.
+- Review current Cloudflare and Supabase terms and limits before launch.
+- A zero-cost setup may require limits on file sizes, retention, traffic,
+  and background processing.
+- Never promise unlimited free hosting.
+
+======================================================================
+21. TESTING AND ACCEPTANCE CHECKLIST
+======================================================================
+
+GENERAL
+[ ] Existing project, routes, and components inspected.
+[ ] No duplicate application or feature system created.
+[ ] Existing logos and uploaded assets preserved.
+[ ] Existing user IDs and data preserved.
+[ ] Mobile and desktop layouts checked.
+[ ] Light/dark mode persists.
+[ ] Loading, empty, error, and offline states exist.
+
+AUTHENTICATION
+[ ] Guest access works.
+[ ] Guest lock card appears for account-only features.
+[ ] Anonymous ID uniqueness enforced.
+[ ] ID validation rejects spaces and special characters.
+[ ] Password visibility toggle works.
+[ ] No email OTP required in save-account flow.
+[ ] Saved account can sign in again.
+
+CHATS
+[ ] Random matching works.
+[ ] Next and End work.
+[ ] Find Someone Specific works as designed.
+[ ] 24-hour random chat history behaviour is correct.
+[ ] Topic Rooms work.
+[ ] Topic messages expire after seven days.
+[ ] Connected Users online/offline and last seen work.
+[ ] Nicknames and tags save.
+[ ] Unread dots clear after reading.
+[ ] Friend request accept/decline/cancel works.
+
+PRIVATE GROUPS
+[ ] Existing group system reused.
+[ ] Invitations show Accept and Reject.
+[ ] Accepted group appears immediately.
+[ ] Group chat composer is visible and usable.
+[ ] Attachments upload and display.
+[ ] Voice recording permission is contextual.
+[ ] Maker controls are enforced server-side.
+[ ] Member permissions work.
+[ ] Shared media/links/files work.
+[ ] Mute and disappearing messages work.
+[ ] Exit group works safely.
+
+PWA AND PERMISSIONS
+[ ] Install prompt works where supported.
+[ ] App icon and manifest are correct.
+[ ] Notification permission is contextual.
+[ ] Notification title shows app name.
+[ ] Camera and microphone prompts are contextual.
+[ ] App tour can be skipped.
+[ ] Back and exit behaviour works.
+
+FESTIVAL THEMES
+[ ] Default lavender theme returns when disabled.
+[ ] Admin can preview/apply/save/reset.
+[ ] Schedule uses Asia/Kolkata.
+[ ] Schedule persists after refresh.
+[ ] Manual override priority works.
+[ ] Expired theme reverts correctly.
+[ ] Decorations do not block controls.
+[ ] Chat text remains readable.
+[ ] Kannada text renders correctly.
+[ ] Sounds are off by default.
+[ ] Reduced-motion preference is respected.
+
+MIGRATION
+[ ] Source is committed to GitHub.
+[ ] Database backup exists.
+[ ] Data migration verified.
+[ ] RLS policies tested.
+[ ] Storage migration verified.
+[ ] Cloudflare deployment works.
+[ ] Domain and HTTPS work.
+[ ] Rollback plan tested.
+
+======================================================================
+22. OWNER-PROVIDED BRAND ASSET INVENTORY
+======================================================================
+
+The following paths were referenced in prior project work. They are
+references to assets in the existing Floot project and are not guaranteed
+to be downloadable or accessible outside that project. Preserve and verify
+each asset before changing or replacing it.
+
+Main icon:
+ /_cdn/static/67d0c793-4f00-4b21-8731-19de3240c2d6.png
+
+Festival backgrounds:
+ /_cdn/static/427de925-33de-46f6-ba69-f4d33e0a40c1.png
+ /_cdn/static/a7161af8-ae76-4985-a76b-3904a7bf1bed.png
+ /_cdn/static/056ddfd6-63e5-44a7-8816-2f86f7ebaa3f.png
+ /_cdn/static/8b633a56-e5cb-4eb4-ae13-939d2f106cb4.png
+ /_cdn/static/abf6680b-04e7-4492-b3fb-055530ec1841.png
+ /_cdn/static/738ac3d8-6a53-47c3-82a0-0301f67459f6.png
+ /_cdn/static/dfb9255a-6d01-4e0c-a531-1b35a9009366.png
+ /_cdn/static/7f8da12e-3cfe-4d9d-b670-71d027523fe2.png
+ /_cdn/static/24f16426-09e9-40d1-b6d0-001e68bd825b.png
+ /_cdn/static/8476650e-ed9f-458d-a44d-9c3030ed0e39.png
+ /_cdn/static/488ab1d9-2ea9-4b44-b48a-34f781307cd3.png
+ /_cdn/static/c266e2de-620b-4314-bc9a-fec2bbcaf450.png
+
+Festival icons and splash/app logo assets:
+ /_cdn/static/c5c41892-06a0-4efe-9051-d7d305174d41.png
+ /_cdn/static/16653aa9-8832-4aa6-a5a8-28d3df49f4ed.png
+ /_cdn/static/4067100b-b5c2-4db4-9693-a2d8628fe51d.png
+ /_cdn/static/ef8c862c-2aba-498b-952b-1827895fb403.png
+ /_cdn/static/a20bac92-f1ae-4299-b592-81946cf160d8.png
+ /_cdn/static/9e791620-5b07-4b3c-8e33-273e779fd8df.png
+ /_cdn/static/42e0d92d-aa5d-4380-babd-75b95bbbc2b9.png
+
+Asset handling:
+- Verify the current asset mapping before use.
+- Do not replace the official uploaded logo with generated artwork.
+- Keep monochrome notification icon/badge assets where configured.
+- Copy assets into the new repository with stable filenames and update imports
+  only after verifying each reference.
+- Do not assume these paths are public URLs.
+
+======================================================================
+23. KNOWN LIMITATIONS AND OPEN ITEMS
+======================================================================
+
+1. The current Floot hosting was reported suspended due to exhausted credits.
+2. The existing production backend was reported torn down and PostgreSQL
+   disabled, while data was reported preserved.
+3. Hosting restoration or migration has not been completed merely by creating
+   this documentation.
+4. The exact GitHub repository URL was not available when this document was
+   prepared.
+5. A complete source ZIP requires the actual source export or repository
+   checkout; this TXT file is project documentation, not the application code.
+6. The full database schema must be inspected before creating migrations.
+7. The supplied asset paths must be verified in the original project.
+8. Current provider pricing, quotas, and free-tier terms must be checked
+   before production deployment.
+9. Features must be tested against the actual current code before being marked
+   complete.
+
+======================================================================
+24. FINAL IMPLEMENTATION INSTRUCTIONS
+======================================================================
+
+Work on the existing Strangr Connect project first.
+
+Before any substantial change:
+- Inspect current routes, source files, components, APIs, database schema,
+  authentication, storage, and uploaded assets.
+- Identify what already works.
+- Identify what is broken or incomplete.
+- Make a backup before destructive operations.
+- Reuse existing implementations and records.
+- Implement changes in small, testable steps.
+- Run type checks, lint/build checks, and end-to-end tests where available.
+- Verify mobile UI after each major change.
+- Do not report completion until the feature has been tested.
+
+DO NOT:
+- Create a new duplicate app.
+- Create a duplicate group system.
+- Replace authentication without a migration plan.
+- Change existing user IDs.
+- Delete chat history, group memberships, or uploaded assets.
+- Add email OTP to the account-save flow.
+- Replace the lavender default theme.
+- Cover the interface with festival images.
+- Make message text unreadable.
+- Claim a Cloudflare/Supabase migration is complete before it is deployed
+  and verified.
+- Claim a source ZIP contains code if it contains only documentation.
+
+END OF DOCUMENT
