@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">Strangr Connect</string>
+    <string name="tagline">Anonymous social connection, rooms &amp; private groups</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_groups">Groups</string>
+    <string name="nav_settings">Settings</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="save_account_lock_title">Save your account to unlock</string>
+    <string name="save_my_account">Save My Account</string>
+    <string name="maybe_later">Maybe Later</string>
+    <string name="support_strangr">Support Strangr Connect</string>
+    <string name="support_url">https://buymeacoffee.com/princeprojects</string>
+    <string name="cd_app_logo">Strangr Connect logo</string>
+    <string name="cd_scan_qr">Scan QR code</string>
+    <string name="cd_invitations">Invitations and requests</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_attach_media">Attach photo or file</string>
+    <string name="cd_record_voice">Record voice note</string>
 </resources>

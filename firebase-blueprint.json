@@ -1,0 +1,420 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private user account profile, Anonymous ID, and device/privacy preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "anonymousId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "ageGroup": { "type": "string" },
+        "gender": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "showLastSeen": { "type": "boolean" },
+        "searchable": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "soundEffectsEnabled": { "type": "boolean" },
+        "reducedMotion": { "type": "boolean" },
+        "tourCompleted": { "type": "boolean" },
+        "blockedUserIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "anonymousId", "displayName", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public discovery card without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "anonymousId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "ageGroup": { "type": "string" },
+        "gender": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "online": { "type": "boolean" },
+        "searchable": { "type": "boolean" },
+        "showLastSeen": { "type": "boolean" },
+        "friendCount": { "type": "integer" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "anonymousId", "displayName", "searchable", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique Anonymous ID mapping to userId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "anonymousId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "anonymousId", "createdAt"]
+    },
+    "ConnectedFriend": {
+      "title": "ConnectedFriend",
+      "description": "User-scoped connected friend record with custom nickname, tag, and unread counter.",
+      "type": "object",
+      "properties": {
+        "friendUserId": { "type": "string" },
+        "friendAnonymousId": { "type": "string" },
+        "friendDisplayName": { "type": "string" },
+        "nickname": { "type": "string" },
+        "tag": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "unreadCount": { "type": "integer" },
+        "lastMessagePreview": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "chatId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUserId", "friendAnonymousId", "friendDisplayName", "chatId", "createdAt", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between two users.",
+      "type": "object",
+      "properties": {
+        "fromUserId": { "type": "string" },
+        "toUserId": { "type": "string" },
+        "fromAnonymousId": { "type": "string" },
+        "fromDisplayName": { "type": "string" },
+        "toAnonymousId": { "type": "string" },
+        "toDisplayName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUserId", "toUserId", "participantUids", "status", "createdAt", "updatedAt"]
+    },
+    "DirectChat": {
+      "title": "DirectChat",
+      "description": "1-on-1 conversation metadata and call state between two connected users.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "callStatus": { "type": "string", "enum": ["idle", "ringing", "active", "ended", "declined"] },
+        "callType": { "type": "string", "enum": ["none", "voice", "video"] },
+        "callInitiatorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a direct chat or random chat.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "image", "voice", "file", "call"] },
+        "mediaLabel": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "replyToId": { "type": "string" },
+        "replyPreview": { "type": "string" },
+        "reactionEmoji": { "type": "string" },
+        "clearedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "participantUids", "messageType", "createdAt", "updatedAt"]
+    },
+    "RandomQueueEntry": {
+      "title": "RandomQueueEntry",
+      "description": "Matchmaking queue entry for Random Chat.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "alias": { "type": "string" },
+        "gender": { "type": "string" },
+        "preferredGender": { "type": "string" },
+        "topicFilter": { "type": "string" },
+        "status": { "type": "string", "enum": ["waiting", "matched"] },
+        "matchedChatId": { "type": "string" },
+        "matchedPartnerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "alias", "status", "createdAt", "updatedAt"]
+    },
+    "RandomChat": {
+      "title": "RandomChat",
+      "description": "24-hour Random Chat session between two matched users.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "topicFilter": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "endedBy": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "status", "createdAt", "updatedAt"]
+    },
+    "TopicRoom": {
+      "title": "TopicRoom",
+      "description": "Public topic-based discussion room with 7-day message retention.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "createdBy", "active", "createdAt", "updatedAt"]
+    },
+    "TopicMessage": {
+      "title": "TopicMessage",
+      "description": "Message inside a Topic Room with 7-day retention.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderAlias": { "type": "string" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string" },
+        "mediaLabel": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "replyToId": { "type": "string" },
+        "replyPreview": { "type": "string" },
+        "reactionEmoji": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "senderAlias", "messageType", "createdAt", "updatedAt"]
+    },
+    "PrivateGroup": {
+      "title": "PrivateGroup",
+      "description": "WhatsApp-style private group with maker/admin roles, invite links, and disappearing messages.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "makerId": { "type": "string" },
+        "adminUids": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "inviteCode": { "type": "string" },
+        "adminsOnlyMessaging": { "type": "boolean" },
+        "disappearingHours": { "type": "integer" },
+        "mutedByUids": { "type": "array" },
+        "lastMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "makerId", "adminUids", "memberUids", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Membership record inside a Private Group.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "userId": { "type": "string" },
+        "anonymousId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["maker", "admin", "member"] },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "userId", "role", "memberUids", "createdAt", "updatedAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Message inside a Private Group.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "image", "voice", "file", "system"] },
+        "mediaLabel": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "replyToId": { "type": "string" },
+        "replyPreview": { "type": "string" },
+        "reactionEmoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "senderId", "memberUids", "messageType", "createdAt", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Invitation to join a Private Group.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "groupName": { "type": "string" },
+        "groupDescription": { "type": "string" },
+        "fromUserId": { "type": "string" },
+        "fromAnonymousId": { "type": "string" },
+        "toUserId": { "type": "string" },
+        "toAnonymousId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "groupName", "fromUserId", "toUserId", "participantUids", "status", "createdAt", "updatedAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Abuse/safety report for admin moderation queue.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "targetLabel": { "type": "string" },
+        "contextType": { "type": "string" },
+        "contextId": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetLabel", "contextType", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "FestivalThemeConfig": {
+      "title": "FestivalThemeConfig",
+      "description": "Admin-controlled Festival Theme Engine configuration.",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["auto", "manual"] },
+        "selectedFestivalId": { "type": "string" },
+        "scheduleStartIso": { "type": "string" },
+        "scheduleEndIso": { "type": "string" },
+        "timezone": { "type": "string" },
+        "animationIntensity": { "type": "string", "enum": ["low", "medium", "high"] },
+        "decorationDensity": { "type": "string", "enum": ["minimal", "balanced", "rich"] },
+        "soundEnabled": { "type": "boolean" },
+        "soundVolume": { "type": "number" },
+        "prideEnabled": { "type": "boolean" },
+        "customPrimaryHex": { "type": "string" },
+        "customSecondaryHex": { "type": "string" },
+        "customAccentHex": { "type": "string" },
+        "customBgHex": { "type": "string" },
+        "customCardHex": { "type": "string" },
+        "customIncomingBubbleHex": { "type": "string" },
+        "customOutgoingBubbleHex": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabled", "mode", "timezone", "createdAt", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Audit log for sensitive admin actions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "action", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private user profile and preferences."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public discovery card without PII."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique Anonymous ID index."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": { "$ref": "#/entities/ConnectedFriend" },
+      "description": "Connected friends per user."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Pending/accepted/declined friend requests."
+    },
+    "/directChats/{chatId}": {
+      "schema": { "$ref": "#/entities/DirectChat" },
+      "description": "1-on-1 direct chat metadata."
+    },
+    "/directChats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "1-on-1 direct chat messages."
+    },
+    "/randomQueue/{userId}": {
+      "schema": { "$ref": "#/entities/RandomQueueEntry" },
+      "description": "Random chat matchmaking queue."
+    },
+    "/randomChats/{chatId}": {
+      "schema": { "$ref": "#/entities/RandomChat" },
+      "description": "Random chat sessions."
+    },
+    "/randomChats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Random chat messages."
+    },
+    "/topicRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/TopicRoom" },
+      "description": "Public topic rooms."
+    },
+    "/topicRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TopicMessage" },
+      "description": "Topic room messages."
+    },
+    "/privateGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/PrivateGroup" },
+      "description": "Private groups."
+    },
+    "/privateGroups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Private group member roster."
+    },
+    "/privateGroups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Private group messages."
+    },
+    "/groupInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/GroupInvite" },
+      "description": "Pending and resolved group invitations."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Moderation reports."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/FestivalThemeConfig" },
+      "description": "Festival theme engine global config."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Admin audit trail."
+    }
+  }
+}
